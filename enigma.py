@@ -117,10 +117,26 @@ class Plugboard:
             ...
             ValueError: Plugboard letters must be distinct and unused
         """
-        # TODO 1: Create _mapping and _pairs, as immutable tuples.
-        # Validate that each pair has distinct A-Z letters, no letter is
-        # used twice, and there are at most 10 pairs.
-        raise NotImplementedError("TODO 1: Plugboard.__init__")
+        normalized = []
+        used = set()
+        for pair in pairs:
+            if not isinstance(pair, str) or len(pair) != 2:
+                raise ValueError("Plugboard pair must be two letters")
+            pair = pair.upper()
+            for letter in pair:
+                _index(letter)
+            if pair[0] == pair[1] or pair[0] in used or pair[1] in used:
+                raise ValueError("Plugboard letters must be distinct and unused")
+            used.update(pair)
+            normalized.append("".join(sorted(pair)))
+        if len(normalized) > 10:
+            raise ValueError("Plugboard allows at most 10 pairs")
+        mapping = list(range(26))
+        for a, b in normalized:
+            mapping[_index(a)] = _index(b)
+            mapping[_index(b)] = _index(a)
+        self._mapping = tuple(mapping)
+        self._pairs = tuple(sorted(normalized))
 
     @property
     def pairs(self):
@@ -135,8 +151,7 @@ class Plugboard:
             >>> Plugboard().pairs
             ()
         """
-        # TODO 1: Return an immutable list of normalized pairs.
-        raise NotImplementedError("TODO 1: Plugboard.pairs")
+        return self._pairs
 
     def swap(self, signal):
         """Map one contact index (0..25) through the plugboard.
@@ -152,8 +167,7 @@ class Plugboard:
             >>> (board.swap(0), board.swap(1), board.swap(2))
             (1, 0, 2)
         """
-        # TODO 1: Given integer 0..25, return the corresponding output.
-        raise NotImplementedError("TODO 1: Plugboard.swap")
+        return self._mapping[signal]
 
 
 class Rotor:
@@ -217,8 +231,7 @@ class Rotor:
             ...
             ValueError: Expected one uppercase letter A-Z
         """
-        # TODO 2: Return visible window letter, e.g., 'D'.
-        raise NotImplementedError("TODO 2: Rotor.position getter")
+        return ALPHABET[self._position]
 
     @position.setter
     def position(self, letter):
@@ -227,9 +240,9 @@ class Rotor:
         Convert a valid letter to its integer index and store it in
         ``self._position``. Reject invalid inputs with ValueError.
         """
-        # TODO 2: Validate one A-Z letter (accept lowercase too), and store
-        # its index in self._position. Reject nonstrings and invalid letters.
-        raise NotImplementedError("TODO 2: Rotor.position setter")
+        if not isinstance(letter, str):
+            raise ValueError("Expected one uppercase letter A-Z")
+        self._position = _index(letter.upper())
 
     @property
     def at_notch(self):
@@ -243,8 +256,7 @@ class Rotor:
             >>> rotor.at_notch
             False
         """
-        # TODO 3: Return True if visible window equals the notch letter.
-        raise NotImplementedError("TODO 3: Rotor.at_notch")
+        return self._position == self._notch
 
     def advance(self):
         """Rotate the window one letter forward (Z wraps around to A).
@@ -258,8 +270,7 @@ class Rotor:
             >>> rotor.position
             'A'
         """
-        # TODO 3: Move forward once, wrapping Z to A.
-        raise NotImplementedError("TODO 3: Rotor.advance")
+        self._position = (self._position + 1) % 26
 
     def forward(self, signal):
         """Traverse rotor wiring on the forward (right-to-left) trip.
@@ -281,9 +292,8 @@ class Rotor:
             >>> rotor.forward(0)  # A -> J at window B
             9
         """
-        # TODO 4: offset = self._position (ring is fixed at A).
-        # Apply forward permutation at (signal+offset)%26; subtract offset.
-        raise NotImplementedError("TODO 4: Rotor.forward")
+        offset = self._position
+        return (self._forward[(signal + offset) % 26] - offset) % 26
 
     def backward(self, signal):
         """Traverse the same wires in reverse (left-to-right) direction.
@@ -299,8 +309,8 @@ class Rotor:
             >>> rotor.backward(rotor.forward(0))
             0
         """
-        # TODO 4: Same formula, using self._reverse for inverse traversal.
-        raise NotImplementedError("TODO 4: Rotor.backward")
+        offset = self._position
+        return (self._reverse[(signal + offset) % 26] - offset) % 26
 
 
 class Reflector:
