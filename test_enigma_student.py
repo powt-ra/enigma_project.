@@ -7,7 +7,7 @@ Every test builds its own objects, so the tests are independent of each other.
 """
 import unittest
 
-from enigma_starter_simplified import ALPHABET, ROTOR_SPECS, Plugboard, Rotor, make_machine
+from enigma import ALPHABET, ROTOR_SPECS, Plugboard, Rotor, make_machine
 
 
 def make_rotor_one(position="A"):
