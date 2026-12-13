@@ -80,6 +80,27 @@ class TestBombePublic(unittest.TestCase):
         wrong = checker.check(ORDER, 'AAA', ())
         self.assertFalse(wrong['matches_crib'])
 
+#Extra test
+
+    def test_09_invalid_crib_is_rejected(self):
+        with self.assertRaises(ValueError):
+            BombeSimulator(PUBLIC_CIPHERTEXT, '1234 !!')   # crib has no letters
+        with self.assertRaises(ValueError):
+            CribMenu('AXYZ', 'A', 0)                       # A over A: impossible
+
+    def test_10_contradiction_is_rejected(self):
+        attack = BombeSimulator(PUBLIC_CIPHERTEXT, PUBLIC_CRIB)
+        # The correct hypothesis needs 3 pairs, so a limit of 2 must fail.
+        with self.assertRaises(ValueError):
+            attack.propagate(attack.menu(0), ORDER, 'ABC', 'C', 'M', max_pairs=2)
+
+    def test_11_short_crib_gives_nonunique_candidates(self):
+        cipher_a = 'CLLRHUOGSYSDBJNMEBPBEVSGHYBSB'
+        attack = BombeSimulator(cipher_a, 'WE')
+        matches = attack.search_no_plugboard(orders=[ORDER], offsets=[0])
+        self.assertGreater(len(matches), 1)                # not unique
+        self.assertIn('MCK', [m[1] for m in matches])      # true key is included
+
 
 if __name__=='__main__':
     unittest.main()
