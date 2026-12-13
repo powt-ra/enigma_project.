@@ -1,0 +1,7 @@
+Candidates. Case A: 8 offsets survive the no-self-encryption filter (0, 2, 3, 4, 7, 8, 11, 13). An exhaustive search of all 17,576 windows (rotor order I-II-III) finds a single match, MCK at offset 0. Case B: windows AAA, PRA and ZZZ were tried with test letter E. AAA and ZZZ were rejected because all 26 partners led to contradictions. PRA with E↔N survives, with pairs AT, EN, RS; 13 menu edges were checked and 3 were not.
+
+Checks. Case A: decrypting the full ciphertext with MCK gives WETTERVORHERSAGEFOLGTAMMORGEN. Case B: using AT, EN, RS as a complete plugboard with windows PRA gives the same plaintext, so the partial stop is supported by a full check.
+
+Timing. The exhaustive no-plugboard search over 17,576 windows took 1.60 seconds with one machine per window. Creating a machine for every character and checking every letter took 16.60 seconds; stopping at the first mismatch took 0.98 seconds.
+
+Reflections. A Bombe-inspired stop is a hypothesis, not a proven key, and the full check is a separate step. A short crib leaves many candidates: with a 2-letter crib, 25 windows matched. The no-self-encryption rule removed 6 of the 14 possible offsets in Case A. The model is a simplified teaching tool with synthetic data, ring settings fixed at A and only partial plugboard propagation; it is not a faithful replica of the Turing-Welchman Bombe.
